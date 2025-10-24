@@ -1,0 +1,658 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Monthly Budget Planner - Track & Manage Your Finances</title>
+  <meta name="description" content="Free monthly budget planner to track income, expenses, and savings. Create custom budget categories and export your financial plan.">
+  <meta name="keywords" content="budget planner, monthly budget, finance tracker, expense manager, savings calculator">
+  
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Inter Font -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+    }
+    
+    .fade-enter {
+      opacity: 0;
+      transform: translateY(4px);
+    }
+    
+    .fade-enter-active {
+      transition: all 0.3s ease;
+      opacity: 1;
+      transform: translateY(0);
+    }
+    
+    .money-chip {
+      min-width: 110px;
+      display: inline-block;
+      text-align: right;
+    }
+    
+    .progress-bar {
+      height: 8px;
+      border-radius: 4px;
+      overflow: hidden;
+      background-color: #e2e8f0;
+    }
+    
+    .progress-fill {
+      height: 100%;
+      transition: width 0.3s ease;
+    }
+    
+    .category-row {
+      transition: all 0.2s ease;
+    }
+    
+    .category-row:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px -2px rgba(0, 0, 0, 0.1);
+    }
+    
+    .summary-card {
+      background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%);
+    }
+    
+    .card-shadow {
+      box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.05), 0 8px 10px -6px rgba(0, 0, 0, 0.01);
+    }
+    
+    .gradient-bg {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    }
+    
+    .floating-action {
+      box-shadow: 0 10px 25px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+    }
+    
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    
+    .animate-fadeIn {
+      animation: fadeIn 0.5s ease-out;
+    }
+  </style>
+</head>
+<body class="bg-gradient-to-br from-blue-50 to-indigo-50 min-h-screen flex flex-col items-center py-10 px-4">
+  <div class="w-full max-w-4xl animate-fadeIn">
+    <!-- Header -->
+    <header class="text-center mb-10">
+      <div class="inline-flex items-center gap-3 bg-white/80 backdrop-blur-sm rounded-full px-6 py-3 mb-4 card-shadow">
+        <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-blue-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01m6.01 0H15m-2 0h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+        </svg>
+        <h1 class="text-3xl font-bold bg-gradient-to-r from-blue-600 to-purple-600 bg-clip-text text-transparent">Monthly Budget Planner</h1>
+      </div>
+      <p class="text-slate-600 max-w-xl mx-auto text-lg">Plan your monthly finances with ease. Allocate percentages and see monetary values update in real-time.</p>
+    </header>
+
+    <!-- Main Content Card -->
+    <div class="bg-white rounded-2xl card-shadow w-full p-6 md:p-8 mb-8">
+      <!-- Month Selector -->
+      <div class="flex flex-col md:flex-row md:items-center justify-between mb-8 gap-4">
+        <div class="flex flex-col sm:flex-row sm:items-center gap-3">
+          <label class="font-semibold text-slate-700 flex items-center gap-2">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-blue-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+            </svg>
+            Select Month:
+          </label>
+          <div class="flex gap-2">
+            <select id="month-select" class="rounded-lg border border-slate-300 px-4 py-2 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 bg-white shadow-sm w-full sm:w-auto">
+              <!-- Months will be populated by JavaScript -->
+            </select>
+            <select id="year-select" class="rounded-lg border border-slate-300 px-4 py-2 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 bg-white shadow-sm w-full sm:w-auto">
+              <!-- Years will be populated by JavaScript -->
+            </select>
+          </div>
+        </div>
+        <div class="flex gap-2">
+          <button id="add-month" class="inline-flex items-center gap-2 bg-gradient-to-r from-blue-600 to-blue-700 hover:from-blue-700 hover:to-blue-800 text-white rounded-lg px-4 py-2 shadow-sm transition-all duration-200 transform hover:-translate-y-0.5">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
+            </svg>
+            Add Month
+          </button>
+          <button id="export-btn" class="inline-flex items-center gap-2 bg-gradient-to-r from-emerald-500 to-emerald-600 hover:from-emerald-600 hover:to-emerald-700 text-white rounded-lg px-4 py-2 shadow-sm transition-all duration-200 transform hover:-translate-y-0.5">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+            </svg>
+            Export
+          </button>
+        </div>
+      </div>
+
+      <!-- Income Section -->
+      <section class="mb-8">
+        <label for="income" class="block text-sm font-medium text-slate-700 mb-2 flex items-center gap-2">
+          <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-green-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1" />
+          </svg>
+          Total Monthly Income
+        </label>
+        <div class="relative">
+          <input
+            id="income"
+            type="number"
+            min="0"
+            step="0.01"
+            placeholder="Enter your monthly income (₹)"
+            class="w-full rounded-lg border border-slate-300 px-4 py-3 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 shadow-sm text-lg font-medium"
+          />
+          <div class="absolute inset-y-0 right-0 flex items-center pr-3">
+            <span class="text-slate-500 font-medium">₹ (INR)</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Allocation Progress Bar -->
+      <div class="mb-6">
+        <div class="flex justify-between text-sm text-slate-600 mb-2">
+          <span class="font-medium">Allocation Progress</span>
+          <span id="progress-text" class="font-semibold">0%</span>
+        </div>
+        <div class="progress-bar">
+          <div id="progress-fill" class="progress-fill bg-blue-500" style="width: 0%"></div>
+        </div>
+      </div>
+
+      <!-- Categories Section -->
+      <section class="mb-8">
+        <div class="flex items-center justify-between mb-4">
+          <h2 class="text-xl font-semibold text-slate-800 flex items-center gap-2">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-blue-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10" />
+            </svg>
+            Budget Categories
+          </h2>
+          <button id="add-category" class="inline-flex items-center gap-2 bg-gradient-to-r from-blue-500 to-blue-600 hover:from-blue-600 hover:to-blue-700 text-white text-sm px-4 py-2 rounded-lg shadow-sm transition-all duration-200 transform hover:-translate-y-0.5">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
+            </svg>
+            Add Category
+          </button>
+        </div>
+        
+        <div id="category-list" class="space-y-4"></div>
+        
+        <div class="mt-4 text-sm text-slate-500 bg-blue-50 rounded-lg p-3">
+          <div class="flex items-start gap-2">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-blue-500 mt-0.5 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+            <p>💡 <span class="font-medium">Tip:</span> Add categories like Savings, Rent, Groceries, Entertainment. Try to keep total allocation at or below 100%.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Summary Section -->
+      <section class="summary-card border border-slate-200 rounded-xl p-5 mb-6">
+        <h3 class="text-lg font-semibold text-slate-800 mb-4 flex items-center gap-2">
+          <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-blue-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
+          </svg>
+          Budget Summary
+        </h3>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+          <div class="space-y-4">
+            <div class="flex justify-between items-center p-3 bg-white rounded-lg border border-slate-100">
+              <div>
+                <p class="text-slate-600 text-sm font-medium">Total Allocated</p>
+                <p class="text-slate-500 text-xs">Percentage of income allocated</p>
+              </div>
+              <p id="total-allocated" class="text-xl font-bold text-slate-800">0%</p>
+            </div>
+            <div class="flex justify-between items-center p-3 bg-white rounded-lg border border-slate-100">
+              <div>
+                <p class="text-slate-600 text-sm font-medium">Remaining %</p>
+                <p class="text-slate-500 text-xs">Percentage left to allocate</p>
+              </div>
+              <p id="remaining-percent" class="text-xl font-bold text-slate-800">100%</p>
+            </div>
+          </div>
+          <div class="space-y-4">
+            <div class="flex justify-between items-center p-3 bg-white rounded-lg border border-slate-100">
+              <div>
+                <p class="text-slate-600 text-sm font-medium">Total Spent</p>
+                <p class="text-slate-500 text-xs">Sum of all category allocations</p>
+              </div>
+              <p id="total-spent" class="text-xl font-bold text-slate-800">₹0.00</p>
+            </div>
+            <div class="flex justify-between items-center p-3 bg-white rounded-lg border border-slate-100">
+              <div>
+                <p class="text-slate-600 text-sm font-medium">Remaining</p>
+                <p class="text-slate-500 text-xs">Income left after allocations</p>
+              </div>
+              <p id="remaining-money" class="text-xl font-bold text-slate-800">₹0.00</p>
+            </div>
+          </div>
+        </div>
+        
+        <!-- Warnings -->
+        <div id="warning-over" class="mt-4 p-3 bg-red-50 border border-red-200 rounded-lg hidden">
+          <div class="flex items-center gap-2 text-red-700">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-2.5L13.732 4c-.77-.833-1.964-.833-2.732 0L4.35 16.5c-.77.833.192 2.5 1.732 2.5z" />
+            </svg>
+            <span class="font-medium">Allocation exceeds 100%!</span> Adjust percentages to stay within budget.
+          </div>
+        </div>
+        
+        <div id="warning-under" class="mt-4 p-3 bg-amber-50 border border-amber-200 rounded-lg hidden">
+          <div class="flex items-center gap-2 text-amber-700">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-2.5L13.732 4c-.77-.833-1.964-.833-2.732 0L4.35 16.5c-.77.833.192 2.5 1.732 2.5z" />
+            </svg>
+            <span class="font-medium">Under allocation:</span> You still have <span id="under-allocated-percent">0%</span> to allocate.
+          </div>
+        </div>
+      </section>
+
+      <!-- Footer -->
+      <footer class="text-center text-sm text-slate-500 pt-4 border-t border-slate-200">
+        <div class="flex flex-col sm:flex-row justify-center items-center gap-2">
+          <p>All data is securely stored in your browser (no cloud). Export for backups.</p>
+          <span class="hidden sm:inline">•</span>
+          <p>Made with ❤️ for better financial planning</p>
+        </div>
+      </footer>
+    </div>
+  </div>
+
+  <script>
+    /******************************************************
+     * Enhanced Monthly Budget Planner with Predefined Months
+     * — Improved styling, SEO, and predefined month selection
+     ******************************************************/
+
+    const STORAGE_KEY = 'budgetPlannerData_v4';
+    let data = JSON.parse(localStorage.getItem(STORAGE_KEY)) || {};
+    const monthSelect = document.getElementById('month-select');
+    const yearSelect = document.getElementById('year-select');
+    const addMonthBtn = document.getElementById('add-month');
+    const exportBtn = document.getElementById('export-btn');
+    const incomeInput = document.getElementById('income');
+    const addCategoryBtn = document.getElementById('add-category');
+    const categoryList = document.getElementById('category-list');
+
+    const totalAllocatedEl = document.getElementById('total-allocated');
+    const remainingPercentEl = document.getElementById('remaining-percent');
+    const totalSpentEl = document.getElementById('total-spent');
+    const remainingMoneyEl = document.getElementById('remaining-money');
+    const warningOverEl = document.getElementById('warning-over');
+    const warningUnderEl = document.getElementById('warning-under');
+    const progressFillEl = document.getElementById('progress-fill');
+    const progressTextEl = document.getElementById('progress-text');
+    const underAllocatedPercentEl = document.getElementById('under-allocated-percent');
+
+    let currentMonth = null;
+
+    /* Utility Functions */
+    const fmtCurrency = (num) =>
+      new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR' }).format(num || 0);
+
+    const round = (num, places = 2) =>
+      Math.round((num + Number.EPSILON) * Math.pow(10, places)) / Math.pow(10, places);
+
+    const makeId = () => 'cat_' + Date.now().toString(36) + Math.random().toString(36).slice(2,7);
+
+    /* Predefined Month and Year Lists */
+    const monthNames = [
+      'January', 'February', 'March', 'April', 'May', 'June',
+      'July', 'August', 'September', 'October', 'November', 'December'
+    ];
+
+    function generateYearOptions() {
+      const currentYear = new Date().getFullYear();
+      const years = [];
+      
+      // Add previous, current, and next years
+      for (let i = -1; i <= 2; i++) {
+        years.push(currentYear + i);
+      }
+      
+      return years;
+    }
+
+    /* ---------- Month Management ---------- */
+    function populateMonthSelect() {
+      monthSelect.innerHTML = '';
+      monthNames.forEach((month, index) => {
+        const option = document.createElement('option');
+        option.value = index;
+        option.textContent = month;
+        monthSelect.appendChild(option);
+      });
+      
+      // Set to current month by default
+      const currentDate = new Date();
+      monthSelect.value = currentDate.getMonth();
+    }
+
+    function populateYearSelect() {
+      yearSelect.innerHTML = '';
+      const years = generateYearOptions();
+      
+      years.forEach(year => {
+        const option = document.createElement('option');
+        option.value = year;
+        option.textContent = year;
+        yearSelect.appendChild(option);
+      });
+      
+      // Set to current year by default
+      const currentDate = new Date();
+      yearSelect.value = currentDate.getFullYear();
+    }
+
+    function getCurrentMonthYear() {
+      const monthIndex = parseInt(monthSelect.value);
+      const year = parseInt(yearSelect.value);
+      return `${monthNames[monthIndex]} ${year}`;
+    }
+
+    function renderSavedMonths() {
+      const months = Object.keys(data);
+      if (months.length === 0) {
+        currentMonth = null;
+        clearUI();
+        return;
+      }
+      
+      // Check if current selection exists in data
+      const currentSelection = getCurrentMonthYear();
+      if (data[currentSelection]) {
+        currentMonth = currentSelection;
+      } else {
+        // If not, use the most recent month in data
+        currentMonth = months[months.length - 1];
+        
+        // Update selectors to match
+        const [monthName, year] = currentMonth.split(' ');
+        monthSelect.value = monthNames.indexOf(monthName);
+        yearSelect.value = year;
+      }
+    }
+
+    function addMonth() {
+      const monthYear = getCurrentMonthYear();
+      if (data[monthYear]) {
+        // If month already exists, just switch to it
+        currentMonth = monthYear;
+        loadMonth();
+        return;
+      }
+      
+      data[monthYear] = { income: 0, categories: [] };
+      currentMonth = monthYear;
+      saveData();
+      loadMonth();
+      
+      // Show success feedback
+      showNotification(`Budget for ${monthYear} created successfully!`);
+    }
+
+    function saveData() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+    }
+
+    /* ---------- Category Management ---------- */
+    function createCategoryRow(cat = { id: null, name: '', percent: '' }) {
+      const id = cat.id || makeId();
+      const row = document.createElement('div');
+      row.className = 'category-row flex flex-col md:flex-row items-center gap-3 bg-white border border-slate-200 rounded-xl p-4 shadow-sm';
+      row.dataset.id = id;
+
+      row.innerHTML = `
+        <input type="text" class="flex-1 border border-slate-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-blue-500" placeholder="Category Name" value="${cat.name}">
+        <div class="flex items-center gap-2">
+          <input type="number" min="0" max="100" step="0.01" class="w-20 text-right border border-slate-300 rounded-lg px-2 py-2 focus:ring-2 focus:ring-blue-500" placeholder="%" value="${cat.percent}">
+          <span class="text-slate-500 text-sm">%</span>
+        </div>
+        <span class="money-chip text-slate-600 text-sm font-medium">= <span class="category-money">₹0.00</span></span>
+        <button class="ml-auto md:ml-0 text-red-500 hover:text-red-700 p-1 rounded-full hover:bg-red-50 transition-colors" title="Remove">
+          <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+          </svg>
+        </button>
+      `;
+
+      categoryList.appendChild(row);
+      return row;
+    }
+
+    /* ---------- Load/Save per Month ---------- */
+    function loadMonth() {
+      clearUI();
+      const monthData = data[currentMonth];
+      if (!monthData) return;
+      incomeInput.value = monthData.income;
+      
+      // If no categories, create default ones
+      if (monthData.categories.length === 0) {
+        createDefaultCategories();
+      } else {
+        monthData.categories.forEach((cat) => createCategoryRow(cat));
+      }
+      
+      calculate();
+    }
+
+    function createDefaultCategories() {
+      const defaultCategories = [
+        { name: 'Savings & Investments', percent: 20 },
+        { name: 'Housing (Rent/Mortgage)', percent: 30 },
+        { name: 'Food & Groceries', percent: 15 },
+        { name: 'Transportation', percent: 10 },
+        { name: 'Utilities', percent: 5 },
+        { name: 'Entertainment', percent: 5 }
+      ];
+      
+      defaultCategories.forEach(cat => {
+        createCategoryRow({ id: makeId(), name: cat.name, percent: cat.percent });
+      });
+    }
+
+    function clearUI() {
+      incomeInput.value = '';
+      categoryList.innerHTML = '';
+      totalAllocatedEl.textContent = '0%';
+      remainingPercentEl.textContent = '100%';
+      totalSpentEl.textContent = '₹0.00';
+      remainingMoneyEl.textContent = '₹0.00';
+      warningOverEl.classList.add('hidden');
+      warningUnderEl.classList.add('hidden');
+      progressFillEl.style.width = '0%';
+      progressTextEl.textContent = '0%';
+    }
+
+    /* ---------- Calculations ---------- */
+    function calculate() {
+      if (!currentMonth) return;
+      const income = Number(incomeInput.value) || 0;
+      const rows = categoryList.querySelectorAll('div[data-id]');
+      let totalPercent = 0, totalAmount = 0;
+      const categories = [];
+
+      rows.forEach((r) => {
+        const name = r.querySelector('input[type=text]').value.trim();
+        const percentInput = r.querySelector('input[type=number]');
+        const percent = Number(percentInput.value) || 0;
+        const money = (percent / 100) * income;
+        
+        // Highlight problematic percentages
+        if (percent < 0) {
+          percentInput.classList.add('border-red-400', 'bg-red-50');
+        } else {
+          percentInput.classList.remove('border-red-400', 'bg-red-50');
+        }
+        
+        totalPercent += percent;
+        totalAmount += money;
+        r.querySelector('.category-money').textContent = fmtCurrency(money);
+        categories.push({ id: r.dataset.id, name, percent });
+      });
+
+      const remainingPercent = 100 - totalPercent;
+      const remainingMoney = income - totalAmount;
+
+      totalAllocatedEl.textContent = round(totalPercent) + '%';
+      remainingPercentEl.textContent = round(remainingPercent) + '%';
+      totalSpentEl.textContent = fmtCurrency(totalAmount);
+      remainingMoneyEl.textContent = fmtCurrency(remainingMoney);
+      
+      // Update progress bar
+      const progressPercent = Math.min(totalPercent, 100);
+      progressFillEl.style.width = `${progressPercent}%`;
+      progressTextEl.textContent = `${round(progressPercent)}%`;
+      
+      // Update progress bar color based on allocation
+      if (totalPercent > 100) {
+        progressFillEl.classList.remove('bg-blue-500', 'bg-green-500');
+        progressFillEl.classList.add('bg-red-500');
+      } else if (totalPercent === 100) {
+        progressFillEl.classList.remove('bg-blue-500', 'bg-red-500');
+        progressFillEl.classList.add('bg-green-500');
+      } else {
+        progressFillEl.classList.remove('bg-green-500', 'bg-red-500');
+        progressFillEl.classList.add('bg-blue-500');
+      }
+      
+      // Show appropriate warnings
+      if (totalPercent > 100) {
+        warningOverEl.classList.remove('hidden');
+        warningUnderEl.classList.add('hidden');
+      } else if (totalPercent < 100) {
+        warningOverEl.classList.add('hidden');
+        warningUnderEl.classList.remove('hidden');
+        underAllocatedPercentEl.textContent = round(remainingPercent) + '%';
+      } else {
+        warningOverEl.classList.add('hidden');
+        warningUnderEl.classList.add('hidden');
+      }
+
+      data[currentMonth] = { income, categories };
+      saveData();
+    }
+
+    /* ---------- Export as .txt ---------- */
+    function exportTxt() {
+      if (!currentMonth) return alert('Select a month first.');
+      const monthData = data[currentMonth];
+      const lines = [
+        `MONTHLY BUDGET PLAN - ${currentMonth}`,
+        '===================================',
+        `Total Income: ${fmtCurrency(monthData.income)}`,
+        '',
+        'Categories:',
+        ...monthData.categories.map((c) => `- ${c.name}: ${c.percent}% (${fmtCurrency((c.percent/100)*monthData.income)})`),
+        '',
+        `Total Allocated: ${round(monthData.categories.reduce((a,c)=>a+c.percent,0))}%`,
+        `Remaining: ${round(100 - monthData.categories.reduce((a,c)=>a+c.percent,0))}%`,
+      ];
+      const blob = new Blob([lines.join('\n')], { type: 'text/plain' });
+      const link = document.createElement('a');
+      link.href = URL.createObjectURL(blob);
+      link.download = `${currentMonth.replace(/\s+/g,'_')}_Budget.txt`;
+      link.click();
+    }
+
+    /* ---------- Notification System ---------- */
+    function showNotification(message, type = 'success') {
+      // Remove existing notification if any
+      const existingNotification = document.getElementById('budget-notification');
+      if (existingNotification) {
+        existingNotification.remove();
+      }
+      
+      const notification = document.createElement('div');
+      notification.id = 'budget-notification';
+      notification.className = `fixed top-4 right-4 z-50 p-4 rounded-lg shadow-lg max-w-sm transform transition-all duration-300 ${
+        type === 'success' ? 'bg-green-500 text-white' : 'bg-red-500 text-white'
+      }`;
+      notification.innerHTML = `
+        <div class="flex items-center gap-2">
+          <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
+          </svg>
+          <span>${message}</span>
+        </div>
+      `;
+      
+      document.body.appendChild(notification);
+      
+      // Auto remove after 3 seconds
+      setTimeout(() => {
+        notification.style.opacity = '0';
+        notification.style.transform = 'translateX(100%)';
+        setTimeout(() => {
+          if (notification.parentNode) {
+            notification.parentNode.removeChild(notification);
+          }
+        }, 300);
+      }, 3000);
+    }
+
+    /* ---------- Event Listeners ---------- */
+    addMonthBtn.addEventListener('click', addMonth);
+    exportBtn.addEventListener('click', exportTxt);
+    
+    // Update current month when selection changes
+    monthSelect.addEventListener('change', () => {
+      const monthYear = getCurrentMonthYear();
+      if (data[monthYear]) {
+        currentMonth = monthYear;
+        loadMonth();
+      } else {
+        clearUI();
+      }
+    });
+    
+    yearSelect.addEventListener('change', () => {
+      const monthYear = getCurrentMonthYear();
+      if (data[monthYear]) {
+        currentMonth = monthYear;
+        loadMonth();
+      } else {
+        clearUI();
+      }
+    });
+    
+    incomeInput.addEventListener('input', calculate);
+    addCategoryBtn.addEventListener('click', () => {
+      createCategoryRow();
+      calculate();
+    });
+    categoryList.addEventListener('input', calculate);
+    categoryList.addEventListener('click', (e) => {
+      if (e.target.closest('button')) {
+        const row = e.target.closest('div[data-id]');
+        if (row) {
+          row.style.opacity = '0';
+          row.style.transform = 'translateX(10px)';
+          setTimeout(() => {
+            row.remove();
+            calculate();
+          }, 300);
+        }
+      }
+    });
+
+    /* ---------- Init ---------- */
+    document.addEventListener('DOMContentLoaded', () => {
+      populateMonthSelect();
+      populateYearSelect();
+      renderSavedMonths();
+      if (currentMonth) loadMonth();
+    });
+  </script>
+</body>
+</html>
